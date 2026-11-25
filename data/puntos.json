@@ -1,0 +1,25 @@
+{
+  "_nota": "COORDENADAS ILUSTRATIVAS. Reemplazar por las lecturas GPS reales de cada punto (lat, lng).",
+  "centro": [4.0845, -76.1480],
+  "zoom": 13,
+  "sitios": [
+    { "id": "LM", "nombre": "Agrohacienda La Martina S.A.S.", "tipo": "Agroindustria", "color": "#2e7d32",
+      "puntos": [
+        { "id": "LM-1", "rol": "Aguas arriba", "lat": 4.0905, "lng": -76.1180 },
+        { "id": "LM-2", "rol": "Intermedio",   "lat": 4.0897, "lng": -76.1205 },
+        { "id": "LM-3", "rol": "Aguas abajo",  "lat": 4.0889, "lng": -76.1230 }
+      ] },
+    { "id": "HT", "nombre": "Industria Harinas de Tuluá", "tipo": "Industria", "color": "#ef6c00",
+      "puntos": [
+        { "id": "HT-1", "rol": "Aguas arriba", "lat": 4.0870, "lng": -76.1420 },
+        { "id": "HT-2", "rol": "Intermedio",   "lat": 4.0864, "lng": -76.1442 },
+        { "id": "HT-3", "rol": "Aguas abajo",  "lat": 4.0857, "lng": -76.1464 }
+      ] },
+    { "id": "PT", "nombre": "PTAR Aguaclara", "tipo": "Saneamiento", "color": "#1565c0",
+      "puntos": [
+        { "id": "PT-1", "rol": "Aguas arriba", "lat": 4.0818, "lng": -76.1700 },
+        { "id": "PT-2", "rol": "Intermedio",   "lat": 4.0812, "lng": -76.1722 },
+        { "id": "PT-3", "rol": "Aguas abajo",  "lat": 4.0806, "lng": -76.1744 }
+      ] }
+  ]
+}

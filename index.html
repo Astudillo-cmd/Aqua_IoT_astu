@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aqua_IoT · Calidad del agua, río Tuluá</title>
+<meta name="description" content="Prototipo IoT para la adquisición remota de pH, oxígeno disuelto y turbidez en la cuenca del río Tuluá.">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<script type="module" src="vendor/model-viewer.min.js"></script>
+<style>
+:root{--bg:#f5f8fa;--card:#fff;--ink:#12303d;--mute:#5b7480;--line:#d9e4ea;--brand:#0a7ea4;--brand2:#0b3c5d;--accent:#ef6c00}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1a22;--card:#12262f;--ink:#e6f0f4;--mute:#9db3bd;--line:#23404d;--brand:#3cb6dc;--brand2:#e6f0f4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:linear-gradient(135deg,#0b3c5d,#0a7ea4);color:#fff;padding:28px 16px 20px}
+.wrap{max-width:1080px;margin:0 auto}
+header h1{margin:0 0 4px;font-size:clamp(1.4rem,4vw,2.1rem);letter-spacing:-.01em}
+header p{margin:0;opacity:.9;max-width:62ch}
+header small{display:block;margin-top:10px;opacity:.75}
+nav{position:sticky;top:0;z-index:1000;background:var(--card);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;padding:0 8px;overflow-x:auto}
+nav button{flex:1;min-width:max-content;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px;font:inherit;font-weight:600;color:var(--mute);cursor:pointer}
+nav button[aria-selected=true]{color:var(--brand);border-color:var(--brand)}
+nav button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+main{padding:20px 16px 48px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#map{height:min(62vh,520px);min-height:340px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;padding:12px 16px;border-top:1px solid var(--line);font-size:.92rem}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.note{font-size:.88rem;color:var(--mute);margin:12px 2px 0}
+.note b{color:var(--accent)}
+model-viewer{width:100%;height:min(70vh,560px);min-height:380px;background:radial-gradient(circle at 50% 30%,#d4ecf5,#9fc9db)}
+@media (prefers-color-scheme:dark){model-viewer{background:radial-gradient(circle at 50% 30%,#1b4254,#0c1a22)}}
+.hs{width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:var(--brand);color:#fff;font-weight:700;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+.hs-label{position:absolute;left:34px;top:-4px;background:#fff;color:#12303d;padding:5px 9px;border-radius:8px;font:600 13px system-ui;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .15s}
+.hs:hover .hs-label,.hs:focus .hs-label{opacity:1}
+.partes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;padding:14px}
+.partes div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.partes b{display:block;color:var(--brand)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:1.5rem;color:var(--brand);line-height:1.2}
+.stat span{font-size:.88rem;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--line);vertical-align:top}
+th{width:34%;color:var(--mute);font-weight:600}
+caption{text-align:left;padding:14px 16px;font-weight:700;background:rgba(10,126,164,.08)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+footer{padding:20px 16px 40px;color:var(--mute);font-size:.85rem;text-align:center}
+.stage{position:relative;background:#000}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.stage.cam video{display:block}
+.stage.cam model-viewer{background:transparent}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}
+.bar button{font:inherit;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.bar button:disabled{opacity:.45;cursor:default}
+.bar .sp{flex:1}
+#msg{font-size:.88rem;color:var(--mute);padding:0 14px 10px}
+.stage model-viewer{position:relative;z-index:1;--poster-color:transparent}
+.fig{margin:0 0 16px}.fig img{display:block;width:100%;height:auto}
+.fig figcaption{padding:12px 16px;font-size:.92rem;color:var(--mute);border-top:1px solid var(--line)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 16px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.93rem}
+.steps b{display:block;color:var(--brand)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Aqua_IoT</h1>
+  <p>Sistema IoT para la adquisición remota de parámetros fisicoquímicos de calidad del agua en la cuenca del río Tuluá.</p>
+  <small>Harold Felipe Astudillo Rubiano · Ingeniería Electrónica · UCEVA · Tuluá, Valle del Cauca · 2026</small>
+</div></header>
+
+<nav aria-label="Secciones"><div class="wrap" role="tablist">
+  <button role="tab" aria-selected="true" data-t="producto">Producto</button>
+  <button role="tab" aria-selected="false" data-t="mapa">Puntos de muestreo</button>
+  <button role="tab" aria-selected="false" data-t="boya">Dispositivo en boya (3D)</button>
+  <button role="tab" aria-selected="false" data-t="specs">Especificaciones</button>
+</div></nav>
+
+<main><div class="wrap">
+
+<section id="producto" class="on">
+  <figure class="card fig"><a href="assets/producto.jpg" target="_blank" rel="noopener"><img src="assets/producto.jpg" alt="AqualoT Capture: gabinete abierto con bomba peristáltica, cámara de muestreo, sensores, controlador ESP32, batería y prensaestopas señalados" width="2112" height="1452"></a></figure>
+  <div class="steps">
+    <div><b>1 · Capta</b>La bomba peristáltica lleva el agua del cauce a la cámara de muestreo.</div>
+    <div><b>2 · Mide</b>Los sensores de pH, oxígeno disuelto y turbidez leen la muestra.</div>
+    <div><b>3 · Procesa</b>El ESP32-S3 acondiciona las señales y arma el paquete de datos.</div>
+    <div><b>4 · Transmite</b>El módulo LoRa envía las lecturas por la antena a un receptor en tierra.</div>
+  </div>
+  
+  <p class="note"><b>Renders ilustrativos.</b> Es una representación del producto final; el diseño mecánico definitivo es el modelo 3D del gabinete (300 × 200 × 150 mm). Toca una imagen para verla en grande.</p>
+</section>
+
+<section id="mapa">
+  <div class="card">
+    <div id="map" role="application" aria-label="Mapa de puntos de muestreo"></div>
+    <div class="legend" id="legend"></div>
+  </div>
+  <p class="note"><b>Ubicaciones aproximadas.</b> Nueve puntos en tres sitios de la cuenca media del río Tuluá (aguas arriba, intermedio y aguas abajo de cada predio). Las coordenadas exactas se precisarán con la Alcaldía y la CVC. Los datos validan el prototipo y no constituyen un diagnóstico oficial.</p>
+</section>
+
+<section id="boya">
+  <div class="card">
+    <div class="bar" role="group" aria-label="Modo de visualización">
+      <button id="bScene" aria-pressed="true">Escena 3D</button>
+      <button id="bCam" aria-pressed="false">Con cámara</button>
+      <button id="bFlip" disabled>Cambiar cámara</button>
+      <span class="sp"></span>
+      <button id="bShot" disabled>Capturar imagen</button>
+    </div>
+    <div id="msg" role="status"></div>
+    <div class="stage" id="stage"><video id="cam" autoplay playsinline muted></video>
+    <model-viewer id="mv" src="assets/boya_aqua_iot.glb" alt="Modelo 3D del gabinete Aqua_IoT montado sobre una boya"
+      camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="3000" shadow-intensity="0.6" exposure="1.0"
+      camera-target="0m -0.1m 0m" camera-orbit="35deg 72deg 5.2m" min-camera-orbit="auto auto 1.2m" max-camera-orbit="auto auto 8m"
+      ar ar-modes="webxr scene-viewer quick-look">
+      <button class="hs" slot="hotspot-gab" data-position="0m 0.19m 0.12m" data-normal="0m 1m 0m" aria-label="Gabinete">1<span class="hs-label">Gabinete sellado IP65</span></button>
+      <button class="hs" slot="hotspot-ant" data-position="-0.12m 1.15m -0.07m" data-normal="0m 1m 0m" aria-label="Antena">2<span class="hs-label">Antena LoRa</span></button>
+      <button class="hs" slot="hotspot-pan" data-position="0.15m 0.66m 0.04m" data-normal="0m 1m 0m" aria-label="Panel">3<span class="hs-label">Panel solar 5 W</span></button>
+      <button class="hs" slot="hotspot-flo" data-position="0.53m -0.02m 0m" data-normal="1m 0m 0m" aria-label="Flotador">4<span class="hs-label">Flotador</span></button>
+      <button class="hs" slot="hotspot-las" data-position="0.12m -1.1m 0m" data-normal="1m 0m 0m" aria-label="Lastre">5<span class="hs-label">Quilla y lastre</span></button>
+      <button slot="ar-button" style="position:absolute;bottom:14px;right:14px;padding:10px 14px;border:0;border-radius:10px;background:#0a7ea4;color:#fff;font-weight:600">Ver en tu espacio (AR)</button>
+    </model-viewer></div>
+    <div class="partes">
+      <div><b>1 · Gabinete</b>Base y partición en PETG impreso en 3D, tapa de policarbonato, 3 prensaestopas PG9 y cámara de muestreo. Un tubo de captación lleva el agua a la bomba.</div>
+      <div><b>2 · Antena LoRa</b>Enlace de largo alcance y bajo consumo hacia el receptor en tierra.</div>
+      <div><b>3 · Panel solar</b>5 W / 6 V que recarga el paquete de baterías de iones de litio.</div>
+      <div><b>4 · Flotador</b>Anillo naranja con bandas reflectivas, barandilla y cubierta antideslizante; una baliza facilita verlo de noche.</div>
+      <div><b>5 · Quilla y lastre</b>Mantienen la estabilidad; tres bridas llevan al ojo de fondeo y el cabo termina en un ancla.</div>
+    </div>
+  </div>
+  <p class="note"><b>Concepto ilustrativo.</b> El gabinete es el modelo real del proyecto (base, partición y tapa). La boya, el mástil, el panel y el fondeo son una representación conceptual de una instalación flotante; no forman parte del alcance validado del trabajo de grado. Arrastra para girar y usa los puntos numerados para ver cada elemento.</p>
+</section>
+
+<section id="specs">
+  <div class="stats">
+    <div class="stat"><b>3</b><span>parámetros: pH, OD y turbidez</span></div>
+    <div class="stat"><b>LoRa</b><span>comunicación de largo alcance</span></div>
+    <div class="stat"><b>IP65</b><span>gabinete sellado</span></div>
+    <div class="stat"><b>9</b><span>puntos de validación en campo</span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><table><caption>Medición</caption>
+      <tr><th>pH</th><td>Electrodo de vidrio con conector BNC, escala 0–14</td></tr>
+      <tr><th>Oxígeno disuelto</th><td>Sonda con membrana reemplazable, 0–20 mg/L</td></tr>
+      <tr><th>Turbidez</th><td>Sensor óptico infrarrojo sin contacto, en NTU</td></tr>
+      <tr><th>Muestreo</th><td>Cámara de ≈ 400 cc (Ø 80 mm × 80 mm) con bomba peristáltica DC</td></tr>
+    </table></div>
+    <div class="card"><table><caption>Electrónica y comunicación</caption>
+      <tr><th>Microcontrolador</th><td>ESP32-S3 (doble núcleo, ADC integrado)</td></tr>
+      <tr><th>Acondicionamiento</th><td>Amplificación, filtrado y ajuste de nivel para el ADC</td></tr>
+      <tr><th>Radio</th><td>Módulo LoRa UART DX-LR22 (LLCC68), hasta 22 dBm</td></tr>
+      <tr><th>Datos</th><td>Transmisión periódica de lecturas por LoRa</td></tr>
+    </table></div>
+    <div class="card"><table><caption>Energía</caption>
+      <tr><th>Batería</th><td>Li-ion 18650 1S3P, 3,7 V, 11 000 mAh</td></tr>
+      <tr><th>Panel solar</th><td>5 W, 6 V</td></tr>
+    </table></div>
+    <div class="card"><table><caption>Gabinete</caption>
+      <tr><th>Dimensiones</th><td>300 × 200 × 150 mm</td></tr>
+      <tr><th>Protección</th><td>IP65 (polvo y chorros de agua), juntas tóricas</td></tr>
+      <tr><th>Materiales</th><td>PETG (base y partición), policarbonato transparente (tapa)</td></tr>
+      <tr><th>Sellado de cables</th><td>3 prensaestopas PG9</td></tr>
+      <tr><th>Diseño</th><td>Modelado en SolidWorks, partición húmedo/seco</td></tr>
+    </table></div>
+  </div>
+  <p class="note">Especificaciones del prototipo según el trabajo de grado. Las cifras de desempeño (exactitud, autonomía, alcance) se publicarán cuando termine la calibración y la validación.</p>
+</section>
+
+</div></main>
+<footer>Aqua_IoT · Trabajo de grado · UCEVA · Mapa © colaboradores de OpenStreetMap</footer>
+
+<script src="vendor/leaflet.js"></script>
+<script>
+const tabs=[...document.querySelectorAll('nav button')];
+let map,mapReady=false;
+function show(id){
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===id));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  if(id==='mapa'&&map)setTimeout(()=>map.invalidateSize(),50);
+}
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
+const h=location.hash.slice(1); if(['producto','mapa','boya','specs'].includes(h))show(h);
+
+fetch('data/puntos.json').then(r=>r.json()).then(d=>{
+  map=L.map('map',{scrollWheelZoom:false}).setView(d.centro,d.zoom);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  const all=[];
+  const lg=document.getElementById('legend');
+  d.sitios.forEach(s=>{
+    lg.insertAdjacentHTML('beforeend',`<span><i class="dot" style="background:${s.color}"></i>${s.nombre} (${s.tipo})</span>`);
+    const line=s.puntos.map(p=>[p.lat,p.lng]);
+    L.polyline(line,{color:s.color,weight:3,dashArray:'4 6',opacity:.8}).addTo(map);
+    s.puntos.forEach(p=>{
+      all.push([p.lat,p.lng]);
+      L.circleMarker([p.lat,p.lng],{radius:9,color:'#fff',weight:2,fillColor:s.color,fillOpacity:1})
+        .bindPopup(`<b>${p.id} · ${p.rol}</b><br>${s.nombre}<br><small>pH · OD · Turbidez</small>`)
+        .bindTooltip(p.id,{direction:'top',offset:[0,-8]}).addTo(map);
+    });
+  });
+  if(new URLSearchParams(location.search).has('editar')){
+    const box=document.createElement('textarea');
+    box.style.cssText='width:100%;height:220px;margin-top:12px;font:12px monospace';
+    document.getElementById('mapa').appendChild(box);
+    const out=()=>{box.value=JSON.stringify(d,null,2)};out();
+    d.sitios.forEach(s=>s.puntos.forEach(p=>{
+      const m=L.marker([p.lat,p.lng],{draggable:true,title:p.id}).addTo(map);
+      m.bindTooltip(p.id,{permanent:true,direction:'top'});
+      m.on('dragend',()=>{const c=m.getLatLng();p.lat=+c.lat.toFixed(6);p.lng=+c.lng.toFixed(6);out()});
+    }));
+    map.scrollWheelZoom.enable();
+  }
+  map.fitBounds(all,{padding:[40,40]});
+  map.on('focus',()=>map.scrollWheelZoom.enable()); map.on('blur',()=>map.scrollWheelZoom.disable());
+}).catch(()=>{document.getElementById('map').innerHTML='<p style="padding:20px">No se pudo cargar data/puntos.json. Abre el sitio con un servidor local o desde GitHub Pages.</p>'});
+
+// ---- modo cámara
+const stage=document.getElementById('stage'),mv=document.getElementById('mv'),vid=document.getElementById('cam'),msg=document.getElementById('msg');
+const bS=document.getElementById('bScene'),bC=document.getElementById('bCam'),bF=document.getElementById('bFlip'),bP=document.getElementById('bShot');
+let stream=null,facing='environment';
+const SRC_SCENE='assets/boya_aqua_iot.glb',SRC_AR='assets/boya_aqua_iot_ar.glb';
+async function startCam(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='Este navegador no permite usar la cámara. Abre el sitio desde localhost o HTTPS.';return false}
+  try{
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});
+    vid.srcObject=stream;await vid.play().catch(()=>{});return true;
+  }catch(e){msg.textContent='No se pudo activar la cámara ('+(e.name||'error')+'). Revisa el permiso del navegador.';return false}
+}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.srcObject=null}
+async function setMode(cam){
+  if(cam){
+    msg.textContent='Solicitando acceso a la cámara…';
+    if(!await startCam()){return}
+    stage.classList.add('cam');mv.src=SRC_AR;mv.removeAttribute('auto-rotate');mv.setAttribute('shadow-intensity','0');
+    msg.textContent='Arrastra para girar la boya y pellizca o usa la rueda para acercarla o alejarla.';
+  }else{
+    stopCam();stage.classList.remove('cam');mv.src=SRC_SCENE;mv.setAttribute('auto-rotate','');mv.setAttribute('shadow-intensity','0.6');msg.textContent='';
+  }
+  bS.setAttribute('aria-pressed',!cam);bC.setAttribute('aria-pressed',cam);bF.disabled=bP.disabled=!cam;
+}
+bS.onclick=()=>setMode(false);bC.onclick=()=>setMode(true);
+bF.onclick=async()=>{facing=facing==='environment'?'user':'environment';await startCam()};
+bP.onclick=async()=>{
+  try{
+    const blob=await mv.toBlob({idealAspect:false});const img=await createImageBitmap(blob);
+    const W=stage.clientWidth,H=stage.clientHeight,c=document.createElement('canvas');c.width=W*2;c.height=H*2;const x=c.getContext('2d');
+    const vw=vid.videoWidth,vh=vid.videoHeight,k=Math.max(c.width/vw,c.height/vh),dw=vw*k,dh=vh*k;
+    x.drawImage(vid,(c.width-dw)/2,(c.height-dh)/2,dw,dh);
+    const ki=Math.min(c.width/img.width,c.height/img.height);x.drawImage(img,(c.width-img.width*ki)/2,(c.height-img.height*ki)/2,img.width*ki,img.height*ki);
+    const a=document.createElement('a');a.download='aqua_iot_ar.png';a.href=c.toDataURL('image/png');a.click();
+  }catch(e){msg.textContent='No se pudo capturar la imagen.'}
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)setMode(false)});
+tabs.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t!=='boya'&&stream)setMode(false)}));
+</script>
+</body>
+</html>
