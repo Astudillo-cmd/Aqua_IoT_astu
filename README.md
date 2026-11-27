@@ -29,3 +29,4 @@ un diagnóstico oficial de la calidad del agua.
 - Documentación e imágenes: todos los derechos reservados, salvo que se indique otra licencia.
 - Las imágenes del producto son renders ilustrativos generados con apoyo de IA.
 - Librerías incluidas en `vendor/` (Leaflet, model-viewer): conservan su propia licencia.
+- https://github.com/Astudillo-cmd/Aqua_IoT_astu/blob/main/Licence
