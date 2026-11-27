@@ -10,7 +10,7 @@ Permite visualizar:
 - **Dispositivo en boya (3D):** modelo 3D interactivo, modo con cámara y realidad aumentada.
 - **Especificaciones:** sensores, electrónica, energía y gabinete.
 
-Demostración: https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/
+Demostración:https://astudillo-cmd.github.io/Aqua_IoT_astu/
 
 ## Tecnologías
 - HTML, CSS y JavaScript sin frameworks.
