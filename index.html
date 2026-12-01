@@ -65,6 +65,26 @@ footer{padding:20px 16px 40px;color:var(--mute);font-size:.85rem;text-align:cent
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 16px}
 .steps div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.93rem}
 .steps b{display:block;color:var(--brand)}
+.prop h2{font-size:1.25rem;margin:28px 0 10px;color:var(--brand2)}
+.prop h2:first-child{margin-top:0}
+.prop p{margin:0 0 10px}
+.q{background:var(--card);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;font-weight:600;margin:12px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.two .card{padding:14px 16px;font-size:.95rem}
+.two .card>b:first-child{display:block;margin-bottom:4px}
+.ok b{color:#2e7d32}.no b{color:#b3261e}
+.card ul{margin:6px 0 0;padding-left:18px}
+.tl{border-left:3px solid var(--line);margin:0;padding:0 0 0 16px;list-style:none}
+.tl li{position:relative;margin:0 0 14px;font-size:.95rem}
+.tl li:before{content:"";position:absolute;left:-23px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--brand)}
+.tl b{color:var(--brand)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 8px;padding:0 16px}
+details summary{cursor:pointer;font-weight:600;padding:12px 0}
+details[open] summary{color:var(--brand)}
+details p{font-size:.95rem}
+.refs{font-size:.82rem;color:var(--mute)}
+.refs p{padding-left:24px;text-indent:-24px;margin:0 0 6px}
+.cta{display:inline-block;margin-top:6px;padding:10px 18px;border-radius:999px;background:var(--brand);color:#fff;font-weight:600;border:0;cursor:pointer;font:inherit;font-weight:600}
 </style>
 </head>
 <body>
@@ -75,7 +95,8 @@ footer{padding:20px 16px 40px;color:var(--mute);font-size:.85rem;text-align:cent
 </div></header>
 
 <nav aria-label="Secciones"><div class="wrap" role="tablist">
-  <button role="tab" aria-selected="true" data-t="producto">Producto</button>
+  <button role="tab" aria-selected="true" data-t="propuesta">Propuesta</button>
+  <button role="tab" aria-selected="false" data-t="producto">Producto</button>
   <button role="tab" aria-selected="false" data-t="mapa">Puntos de muestreo</button>
   <button role="tab" aria-selected="false" data-t="boya">Dispositivo en boya (3D)</button>
   <button role="tab" aria-selected="false" data-t="specs">Especificaciones</button>
@@ -83,7 +104,77 @@ footer{padding:20px 16px 40px;color:var(--mute);font-size:.85rem;text-align:cent
 
 <main><div class="wrap">
 
-<section id="producto" class="on">
+<section id="propuesta" class="on prop">
+  <h2>1 · Problemática</h2>
+  <p>La cuenca del río Tuluá recibe vertimientos industriales y domésticos, y su vigilancia está fragmentada en <b>dos sistemas independientes de la CVC</b>: uno reporta a diario niveles y caudales (riesgo de inundación) y el otro evalúa la calidad del agua, pero solo de forma <b>semestral y en cinco estaciones fijas</b>.</p>
+  <div class="stats">
+    <div class="stat"><b>2</b><span>sistemas de vigilancia sin integrar</span></div>
+    <div class="stat"><b>5</b><span>estaciones históricas de calidad</span></div>
+    <div class="stat"><b>Semestral</b><span>frecuencia de medición de calidad</span></div>
+    <div class="stat"><b>32.000</b><span>UFC/100 cm³ de coliformes totales (2021)</span></div>
+  </div>
+  <p>Los tramos y afluentes secundarios, donde ocurren los vertimientos puntuales, quedan sin cobertura. Muchos están en predios privados, de difícil topografía o con riesgo de creciente súbita, lo que limita el muestreo manual. El estudio de Bolívar Sánchez y Morera Barragán (2022) lo confirma: en tres meses, el ICA osciló entre regular y aceptable, pero un muestreo puntual no permite saber si la situación mejora o empeora el resto del año.</p>
+  <div class="q">¿Cómo diseñar un sistema embebido de adquisición y transmisión remota de datos que permita monitorear pH, oxígeno disuelto y turbidez en afluentes tributarios del río Tuluá de difícil acceso, complementando el monitoreo institucional vigente?</div>
+
+  <h2>2 · Alcance</h2>
+  <div class="two">
+    <div class="card ok"><b>Dentro del alcance</b><ul>
+      <li>Diseño, integración y calibración de la unidad: sensores de pH, OD y turbidez, ESP32-S3 y LoRa.</li>
+      <li>Gabinete sellado IP65 con cámara de muestreo y bomba peristáltica.</li>
+      <li>Validación en la <b>cuenca media</b>: 3 sitios, 9 puntos (antes, en medio y después del predio), durante 5 meses.</li>
+      <li>Visualización demostrativa del dispositivo y los puntos con modelo 3D y realidad aumentada.</li></ul></div>
+    <div class="card no"><b>Fuera del alcance</b><ul>
+      <li>Un diagnóstico oficial de la calidad del agua ni atribuir responsabilidad a predios u organizaciones.</li>
+      <li>Reemplazar o interferir con el monitoreo de la CVC.</li>
+      <li>Integrar la unidad en un dron (trabajo futuro).</li>
+      <li>Monitorear todo el cauce o desplegar de forma continua y prolongada.</li></ul></div>
+  </div>
+
+  <h2>3 · Marco teórico</h2>
+  <details><summary>pH: electrodo de vidrio y ecuación de Nernst</summary>
+    <p>Una membrana de vidrio selectiva al ion hidrógeno genera un potencial que varía con el logaritmo de su actividad: E = E₀ + (2,303·R·T/F)·log[H⁺]. A 25 °C la pendiente teórica es de unos 59,16 mV por unidad de pH, base de la calibración de dos puntos.</p></details>
+  <details><summary>Oxígeno disuelto: electroquímico u óptico</summary>
+    <p>El sensor tipo Clark mide la corriente de reducción del oxígeno; el óptico usa la extinción de luminiscencia de un fluoróforo. El óptico es más estable y gasta menos reactivos, lo que conviene con mantenimiento poco frecuente. La lectura se compensa por temperatura y altitud.</p></details>
+  <details><summary>Turbidez: nefelometría (ISO 7027-1:2016)</summary>
+    <p>Un haz de luz es dispersado por las partículas en suspensión y un fotodetector a 90° mide la luz dispersada, proporcional a la concentración de sólidos. Es el principio normalizado por la ISO y el que usan los sensores ópticos de bajo costo.</p></details>
+  <details><summary>Acondicionamiento de señal y ADC del ESP32-S3</summary>
+    <p>El ADC ofrece hasta 12 bits sobre 0 a 3,3 V. Se amplifica, se ajusta el nivel (offset) y se filtra cada señal para aprovechar esa ventana y reducir el ruido.</p></details>
+  <details><summary>LoRa: modulación por chirrido</summary>
+    <p>Espectro ensanchado por chirrido (CSS): permite recuperar la señal incluso bajo el nivel de ruido, con baja tasa de datos y bajo consumo. Es ideal para paquetes cortos de telemetría a varios kilómetros.</p></details>
+  <details><summary>Realidad aumentada para visualizar el dispositivo</summary>
+    <p>La realidad aumentada superpone un modelo 3D sobre la imagen real de la cámara. En este sitio sirve para <b>mostrar el dispositivo a escala y en contexto</b>. El modo nativo del celular (ARCore en Android, ARKit en iOS) ancla el modelo al entorno con técnicas de SLAM del propio dispositivo.</p></details>
+
+  <h2>4 · Antecedentes</h2>
+  <ul class="tl">
+    <li><b>2007 · Arias Arbeláez.</b> Evaluación del desarrollo sostenible de la cuenca del río Tuluá. Identifica presiones humanas, sin monitoreo automatizado.</li>
+    <li><b>2022 · Bolívar Sánchez y Morera Barragán.</b> ICA en la cuenca baja con muestreo manual (abril–junio de 2021): hasta 32.000 UFC/100 cm³ de coliformes totales, ICA entre regular y aceptable. Puntual y espaciado en el tiempo.</li>
+    <li><b>2022 · Ryu.</b> UASWQP: plataforma aérea abierta para monitoreo de calidad del agua en tiempo real.</li>
+    <li><b>2022 · Graham et al.</b> Drones y embarcaciones dan resultados sin diferencias significativas para muestrear agua.</li>
+    <li><b>2026 · Gómez-Henk et al.</b> Plataforma multisensor de bajo costo con LoRaWAN y cámara de muestreo: el antecedente más cercano a este proyecto.</li>
+    <li><b>2026 · Malisaba et al.</b> Revisión de 90 estudios: LoRa predomina y menos del 15 % usa muestreo adaptativo a la energía.</li>
+  </ul>
+
+  <h2>5 · El proyecto</h2>
+  <p><b>Aqua_IoT</b> es una unidad de adquisición remota de pH, oxígeno disuelto y turbidez: una bomba peristáltica lleva el agua a una cámara sellada, los sensores la miden, un ESP32-S3 procesa las señales y un módulo LoRa envía los datos a un receptor en tierra. Esta aplicación web es una <b>herramienta de visualización</b> que acompaña la propuesta: muestra el producto, los puntos de muestreo, el modelo 3D con realidad aumentada y las especificaciones.</p>
+  <button class="cta" data-go="boya">Ver el dispositivo en 3D y AR</button>
+  <button class="cta" data-go="mapa">Ver los puntos de muestreo</button>
+
+  <h2>Fuentes</h2>
+  <div class="refs">
+    <p>Arias Arbeláez, F. A. (2007). <i>Evaluación del desarrollo sostenible en la cuenca del río Tuluá</i>. Universidad del Valle, CIDSE.</p>
+    <p>Bolívar Sánchez, D., &amp; Morera Barragán, C. R. (2022). <i>Determinación del índice de la calidad del agua de la cuenca baja del río Tuluá</i> [Trabajo de especialización, Universidad Santo Tomás].</p>
+    <p>Corporación Autónoma Regional del Valle del Cauca [CVC]. (2026). <i>Histórico estado de los ríos</i>.</p>
+    <p>Espressif Systems. (2024). <i>ESP32-S3 technical reference manual — ADC</i>.</p>
+    <p>Gómez-Henk, C. A. G., et al. (2026). Design and functional implementation of a low-cost LoRaWAN-enabled multi-sensor platform for decentralized water quality applications. <i>Applied Sciences, 16</i>(15), 7547. https://doi.org/10.3390/app16157547</p>
+    <p>Graham, C. T., et al. (2022). Drones can reliably, accurately and with high levels of precision, collect large volume water samples and physio-chemical data from lakes. <i>Science of the Total Environment, 824</i>, 153875. https://doi.org/10.1016/j.scitotenv.2022.153875</p>
+    <p>International Organization for Standardization. (2016). <i>ISO 7027-1:2016 — Water quality — Determination of turbidity</i>.</p>
+    <p>Malisaba, J., et al. (2026). Solar-powered multi-contaminant detection for real-time water quality monitoring. <i>npj Clean Water</i>. https://doi.org/10.1038/s41545-026-00576-5</p>
+    <p>Ryu, J. H. (2022). UAS-based real-time water quality monitoring, sampling, and visualization platform (UASWQP). <i>HardwareX, 11</i>, e00277. https://doi.org/10.1016/j.ohx.2022.e00277</p>
+    <p>Semtech Corporation. (2015). <i>AN1200.22 — LoRa modulation basics</i>.</p>
+  </div>
+</section>
+
+<section id="producto">
   <figure class="card fig"><a href="assets/producto.jpg" target="_blank" rel="noopener"><img src="assets/producto.jpg" alt="AqualoT Capture: gabinete abierto con bomba peristáltica, cámara de muestreo, sensores, controlador ESP32, batería y prensaestopas señalados" width="2112" height="1452"></a></figure>
   <div class="steps">
     <div><b>1 · Capta</b>La bomba peristáltica lleva el agua del cauce a la cámara de muestreo.</div>
@@ -185,7 +276,8 @@ function show(id){
   if(id==='mapa'&&map)setTimeout(()=>map.invalidateSize(),50);
 }
 tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
-const h=location.hash.slice(1); if(['producto','mapa','boya','specs'].includes(h))show(h);
+const h=location.hash.slice(1); if(['propuesta','producto','mapa','boya','specs'].includes(h))show(h);
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.go);window.scrollTo({top:0,behavior:'smooth'})}));
 
 fetch('data/puntos.json').then(r=>r.json()).then(d=>{
   map=L.map('map',{scrollWheelZoom:false}).setView(d.centro,d.zoom);
